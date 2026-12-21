@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1-Tom Payroll Commission Report</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272b);--card:light-dark(#ffffff,#1c2024);--ink:light-dark(#0b0d0f,#eef1f3);--muted:light-dark(#4a535b,#9ea8b1);--line:light-dark(#b9c1c8,#363d44);--red:#e8251a;--redtx:light-dark(#c41d13,#ff6a5f);--hi:light-dark(#fff4f3,#2c1c1b);--hold:light-dark(#fff3b8,#3a3315)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,3.4vw,36px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+h3{font-size:20px}
+p{margin:4px 0 0}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.panel{background:var(--panel)}
+.muted{color:var(--muted)}
+.neg{color:var(--redtx)}
+.scroll{overflow-x:auto}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+td select{min-height:36px;font-size:14px;width:100%}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:0 10px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+label{font-size:14px;color:var(--muted);display:grid;gap:2px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.period{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn input{display:none}
+#msg:empty{display:none}
+#msg{max-width:1240px;margin:0 auto;padding:10px 16px;border-left:4px solid var(--red);background:var(--hi);font-size:15px}
+.msgwrap{padding-inline:max(5vw,16px)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,3vw,40px);align-items:stretch}
+@media(max-width:760px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.readout{background:#0b0d0f;color:#fff;border-radius:10px;padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.readout .lab{color:#b7c0c8;font-size:15px}
+.readout .big{font:700 clamp(44px,7vw,76px)/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.readout .row{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15px;color:#d5dbe0}
+.readout .row b{display:block;color:#fff;font:700 22px "Inter Tight",sans-serif}
+.strips{display:grid;gap:10px;align-content:center}
+.strip{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:8px;padding:12px 14px}
+.strip .nm{font-weight:600;line-height:1.2}
+.strip .nm small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.track{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
+.bar{height:100%;background:var(--ink)}
+.bar.n{background:var(--red)}
+.strip .v{font:700 20px "Inter Tight",sans-serif;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border-radius:6px;padding:6px 12px;font-size:14px}
+.chip b{font-family:"Inter Tight",sans-serif;font-size:18px;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;text-align:left;color:var(--muted);font-size:13px;border-bottom:2px solid var(--ink);padding:8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.st{min-width:22em;font-size:13px}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+tr.ex td{background:var(--hold)}
+tr.sub td{color:var(--muted)}
+.sum td{font-size:16px}
+.cards{display:grid;gap:22px}
+.card{background:var(--card);border-radius:10px;padding:clamp(14px,2vw,24px)}
+.card .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;margin-bottom:10px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px;align-items:end}
+.tot .fig{font:700 24px "Inter Tight",sans-serif}
+.tot .fig.netf{color:var(--red)}
+.tot input{width:100%}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--ink);color:var(--bg);white-space:nowrap;margin-right:4px}
+.tag.ok{background:var(--panel);color:var(--ink)}
+td input.note{min-height:36px;width:100%;min-width:10em;font-size:14px;margin-top:4px}
+.saved{display:grid;gap:8px}
+.sv{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--card);border-radius:8px;padding:10px 14px}
+.sv .t{flex:1 1 220px}
+.sv .t b{font-family:"Inter Tight",sans-serif;font-size:18px}
+.sv.cur{outline:2px solid var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.set{display:grid;gap:10px;margin-top:10px}
+.set input{width:100%}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.stack tfoot tr{border-top:2px solid var(--ink)}.strip{grid-template-columns:minmax(0,1fr) auto}.strip .track{grid-column:1/-1;grid-row:2}}
+@media print{.noprint,.top .acts,#msg{display:none!important}body{background:#fff;color:#000}.panel{background:#fff}.band{padding-block:10px}.card{break-inside:avoid;border:1px solid #999}.readout{border:1px solid #000}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top panel">
+  <div class="wrap">
+    <div>
+      <h1>1-Tom Payroll Commission Report</h1>
+      <p class="muted">Bi-weekly plumber commissions from the job export</p>
+    </div>
+    <div class="period">
+      <label for="pFrom">Pay period from<input type="date" id="pFrom"></label>
+      <label for="pTo">to<input type="date" id="pTo"></label>
+    </div>
+    <div class="acts">
+      <label class="btn pri" for="file">Upload Excel<input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
+      <button id="saveBtn">Save report</button>
+      <button id="xlsBtn">Download Excel</button>
+      <button id="printBtn" hidden>Print / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="msgwrap"><div id="msg" role="status"></div></div>
+
+<section class="band hero">
+  <div class="grid">
+    <div class="readout" id="readout"></div>
+    <div class="strips" id="strips"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div>
+    <h2 id="sumTitle">Summary</h2>
+    <p class="muted">Plumbers on payout only. Jobs are assigned by the Sold By column. Average GM% is the simple average of each job's GM%.</p>
+    <table class="stack sum" id="sum"></table>
+    <p class="muted" id="sumOff" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<section class="band panel">
+  <div>
+    <h2>Plumber detail</h2>
+    <p class="muted">Enter shared commissions and any credit or adjustment (use a minus sign for a deduction). Net pay = total earned + adjustment.</p>
+    <div class="cards" id="cards" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<section class="band noprint">
+  <div>
+    <h2>All jobs in this export</h2>
+    <p class="muted">Highlighted rows are not paid this period. Untick Pay to leave a job out, or tick it to pay a held job once its balance in ServiceTitan is $0. Add a note in the status column if needed.</p>
+    <div class="chips" id="chips" style="margin-top:12px"></div>
+    <div class="scroll" style="margin-top:12px"><table id="all"></table></div>
+  </div>
+</section>
+
+<section class="band panel noprint">
+  <div class="cols">
+    <div>
+      <h2>Saved reports</h2>
+      <p class="muted" id="storeMsg">Loading…</p>
+      <div class="saved" id="saved" style="margin-top:12px"></div>
+    </div>
+    <div>
+      <h2>Rules and settings</h2>
+      <p>Commission per job = (Revenue − Material − Equipment − PO/Bill) × rate − Labor. Job amounts are kept exact and only the totals are rounded to the cent.</p>
+      <p>Not paid automatically: no Sold By (unless you credit the job to a plumber); a plumber not on payout; a negative payment (adjustment invoice, no deduction); a job only partly paid this period (held until paid in full). A job with two payments is counted once. Total costs and GM% use Material + Equipment + PO/Bill + Labor.</p>
+      <h3 style="margin-top:18px">Payout rules</h3>
+      <ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">
+        <li><b>Eligible technicians:</b> only the plumbers listed under Plumbers on payout are paid. Anyone else still gets their own tab in the Excel file, but is left out of the summary.</li>
+        <li><b>Partial payments:</b> partly paid invoices are held out of the payout until the balance is paid in full.</li>
+        <li><b>Adjustment invoices:</b> negative payments are excluded, and nothing is taken back from the commission.</li>
+        <li><b>Purchase orders and material costs:</b> the commission always uses Material + Equipment + PO/Bill + Labor, even when ServiceTitan's Total Costs leaves some of them out. Those jobs are flagged.</li>
+      </ul>
+      <div class="set">
+        <label for="rate">Commission rate %<input type="number" id="rate" min="0" max="100" step="0.5"></label>
+        <label for="contact">Who approves exceptions<input type="text" id="contact" placeholder="e.g. office manager"></label>
+        <label for="payout">Plumbers on payout (comma separated)<input type="text" id="payout" placeholder="First Last, First Last"></label>
+        <label for="roster">Plumbers with their own tab (comma separated)<input type="text" id="roster" placeholder="Everyone who should get a tab"></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div>Upload the Commissions Report export (Excel) each pay period. The pay period is read from the report's filter sheet when present. Your files are read in this browser and are not uploaded anywhere. Settings and saved reports stay in this browser.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const COLS=['job','cust','type','camp','created','done','paid','sold','techs','rev','amt','mat','eq','po','labor','stc'];
+const NUMS=['rev','amt','mat','eq','po','labor','stc'];
+const RAW=[];
+const PK='tp-commission-settings-v1';
+const prefs=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return{}}};
+const savePrefs=()=>{try{localStorage.setItem(PK,JSON.stringify({rate:st.rate,contact:st.contact,roster:st.roster,payout:st.payout}))}catch(e){}};
+const ROSTER=prefs().roster||[],PAYOUT=prefs().payout||[];
+const sample=()=>({sample:true,from:'',to:'',rate:prefs().rate??25,contact:prefs().contact||'',roster:ROSTER.slice(),payout:PAYOUT.slice(),
+  rows:RAW.map(a=>Object.fromEntries(COLS.map((k,i)=>[k,a[i]]))),ov:{},notes:{},adj:{},credit:{},
+  hist:{}});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>{const v=Math.round(+((+n||0)*100).toFixed(6))/100;return v===0?0:v};
+const nf=n=>r2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>{n=r2(n);return(n<0?'-':'')+'$'+nf(Math.abs(n))};
+const mc=n=>`<span class="${r2(n)<0?'neg':''}">${money(n)}</span>`;
+const pct=n=>(n*100).toFixed(2)+'%';
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const slug=s=>s.replace(/[^A-Za-z0-9]+/g,'-');
+const first=s=>String(s).trim().split(/\s+/)[0];
+const fmtD=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return`${m}/${d}/${y}`};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const shortP=(f,t)=>{if(!f||!t)return'an earlier period';const[,fm,fd]=f.split('-').map(Number),[,tm,td]=t.split('-').map(Number);return fm===tm?`${MON[fm-1]} ${fd}-${td}`:`${MON[fm-1]} ${fd}-${MON[tm-1]} ${td}`};
+const num=v=>{if(typeof v==='number')return v;let s=String(v??'').trim();if(!s)return 0;const neg=/^\(.*\)$/.test(s)||/^-/.test(s.replace(/[$\s]/g,''));s=s.replace(/[^0-9.]/g,'');const x=parseFloat(s)||0;return neg?-x:x};
+const parseD=s=>{s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return new Date(y,m[1]-1,+m[2])}return null};
+const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
+const inClaude=!!(window.claude&&window.claude.use);
+
+let st,dirty=false,saved=[],store=null,delAsk=null;
+const say=t=>{$('msg').textContent=t||''};
+const periodId=()=>`${st.from||'start'}_${st.to||'end'}`;
+
+function fix(s){ // bring older saved shapes up to date
+  s.ov=s.ov||{};s.notes=s.notes||{};s.adj=s.adj||{};s.hist=s.hist||{};
+  s.contact=s.contact??'';s.roster=s.roster||ROSTER.slice();s.payout=s.payout||PAYOUT.slice();s.credit=s.credit||{};s.rate=s.rate??25;
+  if(s.excl){for(const k in s.excl){s.ov[k]='out';if(s.excl[k])s.notes[k]=s.excl[k]}delete s.excl}
+  s.rows=(s.rows||[]).map(r=>({...r,stc:r.stc??''}));
+  return s;
+}
+function heldBefore(job){
+  for(const r of saved){if(r.id===periodId())continue;if((r.notPaid||[]).includes(job))return shortP(r.from,r.to)}
+  return st.hist[job]||'';
+}
+
+function calc(){
+  const rate=(+st.rate||0)/100,who=st.contact||'the office';
+  const pay=st.payout.filter(Boolean),payTxt=pay.length>1?pay.slice(0,-1).map(first).join(', ')+' and '+first(pay[pay.length-1]):pay.map(first).join('');
+  const groups=new Map();
+  st.rows.forEach((r,i)=>{if(!groups.has(r.job))groups.set(r.job,[]);groups.get(r.job).push({...r,i})});
+  const jobs=[...groups.values()].map(ls=>{
+    // commission is kept exact; only totals are rounded
+    const r=ls[0],amt=r2(sum(ls,'amt')),cost=r2(r.mat+r.eq+r.po+r.labor),gm=r.rev?(r.rev-cost)/r.rev:0,comm=(r.rev-r.mat-r.eq-r.po)*rate-r.labor;
+    const stSold=String(r.sold||'').trim(),cr=!stSold&&st.credit[r.job]||'',sold=stSold||cr,paidOn=[...new Set(ls.map(l=>l.paid))].join(' & ');
+    let code,c0='',text;
+    if(!sold){code='nosold';text='No Sold By - no commission'+(amt<0?`. Negative payment (refund/reversal) - confirm with ${who}`:'')}
+    else{
+      let t0;
+      if(amt<0){c0='neg';t0=`EXCLUDED - negative payment ${nf(amt)} (adjustment invoice). No deduction from commission per ${who}`}
+      else if(amt<r.rev-0.005){c0='held';t0=`HELD - partly paid (${nf(amt)} of ${nf(r.rev)} this period). Held per ${who} until paid in full`;const h=heldBefore(r.job);if(h)t0+=` | Was also held in ${h}`}
+      else{c0='ok';t0=`Included on ${first(sold)} tab`+(cr?` - no Sold By in ST, credited to ${first(sold)} per ${who}`:'')}
+      if(pay.includes(sold)){code=c0;text=t0}
+      else{code='np';const fn=first(sold),known=st.roster.includes(sold);
+        text=c0==='neg'?(known?`EXCLUDED - ${fn} not on payout (per ${who}). Negative payment ${nf(amt)}, no deduction`:`EXCLUDED - negative payment ${nf(amt)} (adjustment invoice). ${fn} not on payout; no deduction per ${who}`)
+          :(pay.length?`EXCLUDED - ${fn} not on payout (only ${payTxt} ${pay.length===1?'is':'are'} active, per ${who})`:`EXCLUDED - ${fn} not on payout (no plumbers on payout set yet)`)}
+    }
+    let inc=code==='ok';const o=st.ov[r.job];
+    if(o==='out'&&inc){inc=false;code='out';text='EXCLUDED by you'}
+    else if(o==='in'&&!inc&&(code==='held'||code==='neg')){inc=true;text=`Included on ${first(sold)} tab (paid by you; was: ${text})`;code='ok'}
+    const extra=[];
+    if(ls.length>1&&c0==='ok')extra.push(`${ls.length===2?'Two':ls.length} payments (${ls.map(l=>nf(l.amt)).join(' + ')}) = paid in full; counted once`);
+    if(r.stc!==''&&r.stc!=null&&Math.abs(+r.stc-cost)>0.005)extra.push(Math.abs(+r.stc-(cost-r.po))<0.01?'ST Total Costs leaves out the PO/Bill - formula total used':"ST Total Costs doesn't match Material+Equip+PO+Labor - formula total used");
+    if(st.notes[r.job])extra.push(st.notes[r.job]);
+    const tabNote=[...(cr?[`No Sold By in ST - credited to ${first(sold)} per ${who}`]:[]),...extra];
+    return{...r,lines:ls,amt,cost,gm,comm,sold,stSold,cr,paidOn,code,c0,inc,status:[text,...extra].join(' | '),extra,tabNote};
+  }).sort((a,b)=>String(a.job).localeCompare(String(b.job),undefined,{numeric:true}));
+  const order=js=>[...js.filter(j=>!j.cr),...js.filter(j=>j.cr)];
+  const mk=(name,js,onPay)=>{const a=onPay&&st.adj[name]||{},base=sum(js,'comm'),shared=r2(a.shared),adj=r2(a.adj);
+    return{name,onPay,jobs:order(js),rev:sum(js,'rev'),amt:sum(js,'amt'),gm:js.length?sum(js,'gm')/js.length:null,base,shared,adj,note:a.note||'',earned:base+shared,net:base+shared+adj}};
+  const pl=pay.map(n=>mk(n,jobs.filter(j=>j.inc&&j.sold===n),true)).sort((a,b)=>b.jobs.length-a.jobs.length||pay.indexOf(a.name)-pay.indexOf(b.name));
+  const off=st.roster.filter(n=>n&&!pay.includes(n)).map(n=>mk(n,jobs.filter(j=>j.code==='np'&&j.c0==='ok'&&j.sold===n),false));
+  const t={jobs:pl.reduce((s,p)=>s+p.jobs.length,0),rev:sum(pl,'rev'),amt:sum(pl,'amt'),earned:sum(pl,'earned'),adj:r2(sum(pl,'adj')),net:sum(pl,'net')};
+  const cnt=c=>jobs.filter(j=>j.code===c).length;
+  return{jobs,pl,off,t,counts:{ok:cnt('ok'),held:cnt('held'),neg:cnt('neg'),np:cnt('np'),nosold:cnt('nosold'),out:cnt('out')}};
+}
+
+const jobHead=`<thead><tr><th>Job #</th><th>Customer</th><th>Job type</th><th>Campaign</th><th>Created</th><th>Completed</th><th>Paid on</th><th>Technicians</th><th class="n">Revenue</th><th class="n">Paid</th><th class="n">Material</th><th class="n">Equip.</th><th class="n">PO/Bill</th><th class="n">Labor</th><th class="n">Total costs</th><th class="n">GM%</th><th class="n">Comm.</th><th>Note</th></tr></thead>`;
+const jobRow=r=>`<tr><td>${esc(r.job)}</td><td>${esc(r.cust)}</td><td>${esc(r.type)}</td><td>${esc(r.camp)}</td><td>${esc(r.created)}</td><td>${esc(r.done)}</td><td>${esc(r.paidOn)}</td><td>${esc(r.techs)}</td><td class="n">${money(r.rev)}</td><td class="n">${money(r.amt)}</td><td class="n">${money(r.mat)}</td><td class="n">${money(r.eq)}</td><td class="n">${money(r.po)}</td><td class="n">${money(r.labor)}</td><td class="n">${money(r.cost)}</td><td class="n">${pct(r.gm)}</td><td class="n"><b>${mc(r.comm)}</b></td><td style="font-size:13px">${esc(r.tabNote.join(' | '))}</td></tr>`;
+const TAG={ok:['Paid','ok'],held:['Held',''],neg:['Refund',''],np:['Not on payout',''],nosold:['No Sold By',''],out:['Excluded','']};
+
+function render(){
+  const f=document.activeElement&&document.activeElement.id;
+  const{pl,off,t,jobs,counts}=calc();
+  $('pFrom').value=st.from||'';$('pTo').value=st.to||'';$('rate').value=st.rate;$('contact').value=st.contact;$('roster').value=st.roster.join(', ');$('payout').value=st.payout.join(', ');
+  $('sumTitle').textContent=`1TP Commissions Report - Pay Period ${fmtD(st.from)} to ${fmtD(st.to)}`;
+  const showAdj=pl.some(p=>p.adj);
+  const per=`${fmtD(st.from)} – ${fmtD(st.to)}`;
+  $('readout').innerHTML=`<div><div class="lab">Commissions earned · ${esc(per)}</div><div class="big">${money(t.earned)}</div></div>
+   <div class="row"><div>Net to pay<b>${money(t.net)}</b></div><div>Jobs paid<b>${t.jobs} of ${jobs.length}</b></div><div>Revenue<b>${money(t.rev)}</b></div></div>`;
+  const mx=Math.max(1,...pl.map(p=>Math.abs(p.net)));
+  $('strips').innerHTML=pl.map(p=>`<div class="strip"><div class="nm">${esc(p.name)}<small>${p.jobs.length} job${p.jobs.length===1?'':'s'}${p.gm==null?'':' · GM '+pct(p.gm)}</small></div><div class="track"><div class="bar ${p.net<0?'n':''}" style="width:${(Math.abs(p.net)/mx*100).toFixed(1)}%"></div></div><div class="v">${mc(p.net)}</div></div>`).join('');
+  $('sum').innerHTML=`<thead><tr><th>Plumber</th><th class="n">Jobs</th><th class="n">Total Revenue</th><th class="n">Amount Paid</th><th class="n">Average GM%</th><th class="n">Total Commissions Earned</th>${showAdj?'<th class="n">Adjustment</th><th class="n">Net pay</th>':''}</tr></thead>
+   <tbody>${pl.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.jobs.length}</td><td class="n">${money(p.rev)}</td><td class="n">${money(p.amt)}</td><td class="n">${p.gm==null?'':pct(p.gm)}</td><td class="n"><b>${mc(p.earned)}</b></td>${showAdj?`<td class="n">${p.adj?mc(p.adj):''}</td><td class="n"><b>${mc(p.net)}</b></td>`:''}</tr>`).join('')}</tbody>
+   <tfoot><tr><td>Total</td><td class="n">${t.jobs}</td><td class="n">${money(t.rev)}</td><td class="n">${money(t.amt)}</td><td></td><td class="n">${mc(t.earned)}</td>${showAdj?`<td class="n">${t.adj?mc(t.adj):''}</td><td class="n">${mc(t.net)}</td>`:''}</tr></tfoot>`;
+  $('sumOff').textContent=off.length?`Not on payout this period: ${off.map(p=>p.name).join(', ')}. Their jobs are listed in Plumber detail but not paid.`:'';
+  $('cards').innerHTML=[...pl,...off].map(p=>{const s=slug(p.name);return`<article class="card"><div class="head"><h3>${esc(p.name)}${p.onPay?'':' <span class="tag">Not on payout</span>'}</h3><span class="muted">${p.jobs.length} job${p.jobs.length===1?'':'s'}${p.gm==null?'':' · Average GM% '+pct(p.gm)}</span></div>
+    ${p.jobs.length?`<div class="scroll"><table>${jobHead}<tbody>${p.jobs.map(jobRow).join('')}</tbody></table></div>`:`<p class="muted">No jobs sold by ${esc(p.name)} in this period (${esc(per)}).</p>`}
+    ${p.onPay?'':`<p class="muted" style="margin-top:12px">Commission worked out: <b>${money(p.base)}</b>. Not paid and not in the summary, because ${esc(first(p.name))} is not on payout. Add the name under Plumbers on payout to pay it.</p>`}
+    ${!p.onPay?'':`<div class="tot"><div><div class="muted">Base commissions</div><div class="fig">${mc(p.base)}</div></div>
+     <label for="sh-${s}">Shared commissions<input type="number" step="0.01" id="sh-${s}" data-adj="${esc(p.name)}" data-k="shared" value="${p.shared||''}" placeholder="0.00"></label>
+     <div><div class="muted">Total earned</div><div class="fig">${mc(p.earned)}</div></div>
+     <label for="ad-${s}">Credit / adjustment<input type="number" step="0.01" id="ad-${s}" data-adj="${esc(p.name)}" data-k="adj" value="${p.adj||''}" placeholder="0.00"></label>
+     <label for="nt-${s}">Adjustment note<input type="text" id="nt-${s}" data-adj="${esc(p.name)}" data-k="note" value="${esc(p.note)}" placeholder="e.g. carry-over credit"></label>
+     <div><div class="muted">Net commissions</div><div class="fig netf">${money(p.net)}</div></div></div>`}</article>`}).join('');
+  $('chips').innerHTML=[['ok','paid'],['held','held (partly paid)'],['neg','refunds excluded'],['np','not on payout'],['nosold','no Sold By'],['out','excluded by you']].filter(([k])=>counts[k]||k==='ok').map(([k,l])=>`<span class="chip"><b>${counts[k]}</b>${l}</span>`).join('');
+  const lines=[];
+  for(const j of jobs)j.lines.forEach((l,n)=>lines.push({j,l,n}));
+  $('all').innerHTML=`<thead><tr><th>Pay</th><th>Job #</th><th>Customer</th><th>Sold by</th><th>Paid on</th><th class="n">Revenue</th><th class="n">Amount paid</th><th class="n">PO/Bill</th><th class="n">Labor</th><th class="n">Total costs</th><th class="n">GM%</th><th class="n">Comm.</th><th>Status</th></tr></thead>
+   <tbody>${lines.map(({j,l,n})=>`<tr class="${j.inc?'':'ex'} ${n?'sub':''}">
+    <td>${n?'':`<input type="checkbox" id="pay-${esc(j.job)}" data-pay="${esc(j.job)}" ${j.inc?'checked':''} ${j.code==='nosold'||j.code==='np'?'disabled':''} aria-label="Pay commission on job ${esc(j.job)}">`}</td>
+    <td>${esc(j.job)}</td><td>${esc(j.cust)}</td><td>${j.stSold?esc(j.stSold):'<span class="muted">—</span>'}</td><td>${esc(l.paid)}</td>
+    <td class="n">${money(j.rev)}</td><td class="n">${money(l.amt)}</td><td class="n">${money(j.po)}</td><td class="n">${money(j.labor)}</td><td class="n">${money(j.cost)}</td><td class="n">${pct(j.gm)}</td><td class="n">${mc(j.comm)}</td>
+    <td class="st">${n?(j.inc?'Same job as row above (2nd payment) - counted once':esc(j.status)):`<span class="tag ${TAG[j.code][1]}">${TAG[j.code][0]}</span>${esc(j.status)}${j.stSold?'':`<label style="margin-top:4px">Credit to<select id="cr-${esc(j.job)}" data-credit="${esc(j.job)}"><option value="">No one (no commission)</option>${st.payout.map(p=>`<option ${j.cr===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>`}<input class="note" type="text" id="note-${esc(j.job)}" data-note="${esc(j.job)}" value="${esc(st.notes[j.job]||'')}" placeholder="Add a note" aria-label="Note for job ${esc(j.job)}">`}</td></tr>`).join('')}</tbody>`;
+  $('saveBtn').textContent=dirty?'Save report •':'Save report';
+  renderSaved();
+  if(f){const e=$(f);if(e)e.focus()}
+}
+
+function renderSaved(){
+  const pid=periodId(),list=[...saved].sort((a,b)=>(b.from||'').localeCompare(a.from||''));
+  $('saved').innerHTML=list.length?list.map(r=>{const tt=r.totals||{};return`<div class="sv ${r.id===pid?'cur':''}"><div class="t"><b>${esc(fmtD(r.from))} – ${esc(fmtD(r.to))}</b><div class="muted">${money(tt.earned||0)} earned · ${money(tt.net||0)} net · ${esc(String(tt.jobs||0))} jobs</div></div><button data-open="${esc(r.id)}">Open</button><button data-del="${esc(r.id)}">${delAsk===r.id?'Confirm delete':'Delete'}</button></div>`}).join(''):'<p class="muted">No saved reports yet. Click Save report to keep this pay period. Saved periods let the next report spot jobs that were held before.</p>';
+}
+
+/* ---------- storage ---------- */
+const LK='tp-commission-reports-v1';
+function useLocal(msg){
+  store={kind:'local',
+    all(){try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}},
+    async save(r){const a=this.all();a[r.id]=r;localStorage.setItem(LK,JSON.stringify(a));saved=Object.values(a);render()},
+    async del(id){const a=this.all();delete a[id];localStorage.setItem(LK,JSON.stringify(a));saved=Object.values(a);render()}};
+  saved=Object.values(store.all());
+  $('storeMsg').textContent=msg;render();
+}
+async function initStore(){
+  if(!inClaude){useLocal('Saved in this browser on this computer.');return}
+  $('storeMsg').textContent='Connecting to your saved reports…';
+  const tm=setTimeout(()=>{if(!store)useLocal('Could not reach cloud storage. Saving in this browser only for now.')},10000);
+  try{
+    const db=await window.claude.use('db');
+    clearTimeout(tm);
+    if(!db){useLocal('Cloud storage is unavailable here. Saving in this browser only.');return}
+    store={kind:'web',save:r=>db.doc('reports/'+r.id).set(r),del:id=>db.doc('reports/'+id).delete()};
+    $('storeMsg').textContent='Saved to your claude.ai account. Open them from any computer.';
+    db.collection('reports').onSnapshot(s=>{saved=s.docs.map(d=>d.data());render()},()=>{$('storeMsg').textContent='Could not load saved reports. Try reloading the page.'});
+  }catch(e){clearTimeout(tm);useLocal('Cloud storage is unavailable here. Saving in this browser only.')}
+}
+async function saveReport(){
+  if(!store){say('Storage is still connecting. Try again in a moment.');return}
+  if(!st.from||!st.to){say('Set the pay period dates before saving.');return}
+  const c=calc();
+  const rep=JSON.parse(JSON.stringify({...st,sample:false,id:periodId(),savedAt:Date.now(),notPaid:c.jobs.filter(j=>j.code==='held'||j.code==='neg').map(j=>j.job),totals:{earned:r2(c.t.earned),net:r2(c.t.net),jobs:c.t.jobs}}));
+  try{await store.save(rep);st.sample=false;dirty=false;say(`Saved the ${fmtD(st.from)} – ${fmtD(st.to)} report.`);render()}
+  catch(e){say('Could not save: '+(e&&e.message||'unknown error'))}
+}
+
+/* ---------- import ---------- */
+const MAP=[['job',/^job\s*#/],['cust',/customer/],['type',/job type/],['camp',/campaign/],['created',/created/],['done',/completion|completed/],['paid',/paid on/],['sold',/sold by/],['techs',/technician/],['po',/po\s*\/\s*bill/],['rev',/total revenue/],['amt',/^amount/],['mat',/material/],['eq',/equipment/],['labor',/labor/],['stc',/^jobs total costs|^total costs/]];
+function importBook(wb){
+  let rows=null,from='',to='';
+  for(const name of wb.SheetNames){
+    const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:''});
+    const rawA=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''}); // exact numbers, not the rounded display
+    for(const r of aoa){const k=String(r[0]||'').toLowerCase().trim();
+      if(/^(jobs )?from$/.test(k)&&!from)from=iso(parseD(r[1]));
+      if(/^(jobs )?to$/.test(k)&&!to)to=iso(parseD(r[1]));}
+    if(rows)continue;
+    const hi=aoa.slice(0,15).findIndex(r=>r.some(c=>/sold by/i.test(c))&&r.some(c=>/job\s*#/i.test(c)));
+    if(hi<0)continue;
+    const hdr=aoa[hi].map(h=>String(h).replace(/\s+/g,' ').toLowerCase().trim());
+    const idx={};for(const[k,re]of MAP)idx[k]=hdr.findIndex(h=>re.test(h));
+    if(idx.job<0||idx.rev<0)continue;
+    rows=[];
+    for(let ri=hi+1;ri<aoa.length;ri++){
+      const r=aoa[ri],rr=rawA[ri]||[];
+      const job=String(r[idx.job]||'').trim();if(!/^\d{4,}$/.test(job))continue;
+      const o={};for(const[k]of MAP){const v=idx[k]<0?'':(NUMS.includes(k)&&typeof rr[idx[k]]==='number'?rr[idx[k]]:r[idx[k]]);o[k]=NUMS.includes(k)?(k==='stc'&&idx[k]<0?'':num(v)):String(v??'').trim()}
+      rows.push(o);
+    }
+  }
+  if(!rows||!rows.length){say('Could not find the job table in that file. It needs columns like "Job #" and "Sold By".');return}
+  if(!from||!to){const ds=rows.map(r=>parseD(r.paid)).filter(Boolean).sort((a,b)=>a-b);if(!from)from=iso(ds[0]);if(!to)to=iso(ds[ds.length-1])}
+  st={sample:false,from,to,rate:+st.rate||25,contact:st.contact,roster:st.roster,payout:st.payout,rows,ov:{},notes:{},adj:{},credit:{},hist:{}};
+  dirty=true;
+  const ex=saved.find(r=>r.id===periodId());
+  say(`Loaded ${rows.length} payment lines for ${fmtD(from)} – ${fmtD(to)}. Check the highlighted jobs, then Save report.`+(ex?' A report for this period is already saved; saving will replace it.':''));
+  render();
+}
+function readFile(file){
+  if(!file)return;
+  if(!window.XLSX){say('The Excel reader did not load. Check your internet connection and reload.');return}
+  const fr=new FileReader();
+  fr.onload=()=>{try{importBook(XLSX.read(new Uint8Array(fr.result),{type:'array'}))}catch(e){say('Could not read that file: '+(e&&e.message||'unknown error'))}};
+  fr.readAsArrayBuffer(file);
+}
+
+/* ---------- export ---------- */
+function buildXlsx(){
+  const{pl,off,t,jobs}=calc(),wb=XLSX.utils.book_new(),per=`${fmtD(st.from)} to ${fmtD(st.to)}`,rate=(+st.rate||0)/100;
+  const MZ='"$"#,##0.00',PZ='0.00%',E=XLSX.utils.encode_cell;
+  const setF=(ws,addr,f,z)=>{const c=ws[addr]||(ws[addr]={t:'n',v:0});if(f)c.f=f;if(z&&c.t==='n')c.z=z};
+  const fmtRows=(ws,r0,r1,cols,z)=>{for(let r=r0;r<=r1;r++)for(const c of cols){const a=E({r,c});if(ws[a]&&ws[a].t==='n')ws[a].z=z}};
+  const H=['Job # (Jobs)','Customer Name (Jobs)','Job Type (Jobs)','Job Campaign (Jobs)','Created Date (Jobs)','Completion Date (Jobs)','Paid On (Applied Payments)','Sold By (Jobs)','Assigned Technicians (Jobs)','Jobs Total Revenue (Jobs)','Amount (Applied Payments)','Material Costs (Jobs)','Equipment Costs (Jobs)','PO/Bill Costs (Jobs)','Total Labor Costs (Jobs)','Jobs Total Costs (Jobs)','Jobs Gross Margin % (Jobs)','Comms'];
+  const jn=j=>/^\d+$/.test(j.job)?+j.job:j.job;
+  const row=(j,paid,amt,cost,gm,sold)=>[jn(j),j.cust,j.type,j.camp,j.created,j.done,paid,sold,j.techs,j.rev,amt,j.mat,j.eq,j.po,j.labor,cost,gm,j.comm];
+  const comF=r=>`(J${r}-L${r}-M${r}-N${r})*${rate}-O${r}`;
+  // tab per plumber (on payout first, then the rest of the roster)
+  const used=new Set(['Summary','Base']),tabs=new Map();
+  for(const p of[...pl,...off]){let n=first(p.name).replace(/[\[\]:*?\/\\]/g,'').slice(0,31)||'Plumber',i=2;while(used.has(n))n=first(p.name).slice(0,28)+' '+i++;used.add(n);
+    const a=[H.slice()],k=p.jobs.length;
+    p.jobs.forEach(j=>{const r=row(j,j.paidOn,j.amt,j.cost,j.gm,j.stSold);if(j.tabNote.length)r.push(j.tabNote.join(' | '));a.push(r)});
+    if(!k)a.push([`No jobs sold by ${p.name} in this period (${fmtD(st.from).slice(0,5)} - ${fmtD(st.to)}).`]);
+    const pad=Array(16).fill('');
+    if(k){a.push([],[...pad,p.gm,p.base,'Base Commissions'],[...pad,'',p.shared,'Shared Commissions'],[...pad,'',p.earned,'Total Commissions Earned']);
+      if(p.adj)a.push([...pad,'',p.adj,p.note||'Adjustment'],[...pad,'',p.net,'Net Commissions'])}
+    const ws=XLSX.utils.aoa_to_sheet(a);
+    if(k){for(let r=2;r<=k+1;r++){setF(ws,'P'+r,`L${r}+M${r}+N${r}+O${r}`);setF(ws,'Q'+r,`(J${r}-P${r})/J${r}`);setF(ws,'R'+r,comF(r))}
+      fmtRows(ws,1,k,[9,10,11,12,13,14,15,17],MZ);fmtRows(ws,1,k,[16],PZ);
+      const b=k+3;setF(ws,'Q'+b,`AVERAGE(Q2:Q${k+1})`,PZ);setF(ws,'R'+b,`SUM(R2:R${k+1})`,MZ);setF(ws,'R'+(b+1),'',MZ);setF(ws,'R'+(b+2),`R${b}+R${b+1}`,MZ);
+      if(p.adj){setF(ws,'R'+(b+3),'',MZ);setF(ws,'R'+(b+4),`R${b+2}+R${b+3}`,MZ)}}
+    tabs.set(p.name,{n,k,ws,ref:/^[A-Za-z0-9_]+$/.test(n)?n:`'${n.replace(/'/g,"''")}'`})}
+  // Summary
+  const showAdj=pl.some(p=>p.adj);
+  const s=[[`1TP Commissions Report - Pay Period ${per}`],[],['Plumber','Jobs','Total Revenue','Amount Paid','Average GM%','Total Commissions Earned',...(showAdj?['Adjustment','Net Pay']:[])]];
+  pl.forEach(p=>s.push([p.name,p.jobs.length,p.rev,p.amt,p.gm==null?'':p.gm,p.earned,...(showAdj?[p.adj,p.net]:[])]));
+  const last=3+pl.length;
+  s.push(['Total',t.jobs,t.rev,t.amt,'',t.earned,...(showAdj?[t.adj,t.net]:[])]);
+  const ss=XLSX.utils.aoa_to_sheet(s);
+  pl.forEach((p,i)=>{const r=4+i,tb=tabs.get(p.name);if(!tb.k)return;const R=tb.ref,b=tb.k+3;
+    setF(ss,'B'+r,`COUNTA(${R}!A2:A${tb.k+1})`);setF(ss,'C'+r,`SUM(${R}!J2:J${tb.k+1})`);setF(ss,'D'+r,`SUM(${R}!K2:K${tb.k+1})`);setF(ss,'E'+r,`${R}!Q${b}`);setF(ss,'F'+r,`${R}!R${b+2}`);
+    if(showAdj){setF(ss,'G'+r,`${R}!R${b+3}`);setF(ss,'H'+r,`F${r}+G${r}`)}});
+  const tr=last+1;
+  for(const c of['B','C','D','F',...(showAdj?['G','H']:[])])setF(ss,c+tr,`SUM(${c}4:${c}${last})`);
+  fmtRows(ss,3,tr-1,[2,3,5,6,7],MZ);fmtRows(ss,3,tr-1,[4],PZ);
+  ss['!cols']=[{wch:20},{wch:8},{wch:15},{wch:15},{wch:14},{wch:24},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ss,'Summary');
+  // Base: every payment line, as exported, with Comms and status
+  const all=[H.slice()];
+  for(const j of jobs)j.lines.forEach((l,n)=>{const sc=l.stc===''||l.stc==null?j.cost:+l.stc;all.push([...row(j,l.paid,l.amt,sc,j.rev?(j.rev-sc)/j.rev:0,j.stSold),n?(j.inc?'Same job as row above (2nd payment) - counted once':j.status):j.status])});
+  const bs=XLSX.utils.aoa_to_sheet(all);
+  for(let r=2;r<=all.length;r++)setF(bs,'R'+r,comF(r));
+  fmtRows(bs,1,all.length-1,[9,10,11,12,13,14,15,17],MZ);fmtRows(bs,1,all.length-1,[16],PZ);
+  XLSX.utils.book_append_sheet(wb,bs,'Base');
+  for(const tb of tabs.values())XLSX.utils.book_append_sheet(wb,tb.ws,tb.n);
+  return XLSX.write(wb,{bookType:'xlsx',type:'array'});
+}
+async function downloadXlsx(){
+  if(!window.XLSX){say('The Excel tool did not load. Check your internet connection and reload.');return}
+  const name=`1TP_Commissions_Report_${fmtD(st.from).replace(/\//g,'-')}_thru_${fmtD(st.to).replace(/\//g,'-')}.xlsx`,data=buildXlsx();
+  if(inClaude){
+    const dl=await window.claude.use('downloads');
+    if(!dl){say('Downloads are not available in this view. Open the page on claude.ai on a computer.');return}
+    try{await dl.save({filename:name,data:new Uint8Array(data)});say('Excel report downloaded.')}
+    catch(e){if(e&&e.code!=='declined')say('Download did not finish: '+(e.message||e.code))}
+  }else{
+    const u=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+  }
+}
+
+/* ---------- events ---------- */
+const touch=()=>{dirty=true;render()};
+document.addEventListener('change',e=>{
+  const el=e.target,d=el.dataset;
+  if(el.id==='file'){readFile(el.files[0]);el.value='';return}
+  if(el.id==='pFrom'){st.from=el.value;return touch()}
+  if(el.id==='pTo'){st.to=el.value;return touch()}
+  if(el.id==='rate'){setTimeout(savePrefs);st.rate=+el.value||0;return touch()}
+  if(el.id==='contact'){setTimeout(savePrefs);st.contact=el.value.trim();return touch()}
+  if(el.id==='roster'){setTimeout(savePrefs);st.roster=el.value.split(',').map(s=>s.trim()).filter(Boolean);return touch()}
+  if(el.id==='payout'){setTimeout(savePrefs);st.payout=el.value.split(',').map(s=>s.trim()).filter(Boolean);for(const n of st.payout)if(!st.roster.includes(n))st.roster.push(n);return touch()}
+  if(d.credit){if(el.value)st.credit[d.credit]=el.value;else delete st.credit[d.credit];return touch()}
+  if(d.pay){delete st.ov[d.pay];const j2=calc().jobs.find(x=>x.job===d.pay);if(j2.inc!==el.checked)st.ov[d.pay]=el.checked?'in':'out';return touch()}
+  if(d.note){if(el.value.trim())st.notes[d.note]=el.value.trim();else delete st.notes[d.note];return touch()}
+  if(d.adj){const a=st.adj[d.adj]=st.adj[d.adj]||{shared:0,adj:0,note:''};a[d.k]=d.k==='note'?el.value:r2(el.value);return touch()}
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='saveBtn')return saveReport();
+  if(b.id==='xlsBtn')return downloadXlsx();
+  if(b.id==='printBtn')return window.print();
+  if(b.dataset.open){const r=saved.find(x=>x.id===b.dataset.open);if(r){const{id,savedAt,totals,notPaid,...rest}=JSON.parse(JSON.stringify(r));st=fix({...rest,sample:false});dirty=false;delAsk=null;say(`Opened the ${fmtD(r.from)} – ${fmtD(r.to)} report.`);render();scrollTo({top:0,behavior:'smooth'})}return}
+  if(b.dataset.del){const id=b.dataset.del;if(delAsk!==id){delAsk=id;renderSaved();return}delAsk=null;try{await store.del(id);say('Report deleted.')}catch(err){say('Could not delete: '+(err.message||''))}return}
+});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();readFile(e.dataTransfer.files[0])});
+
+if(!inClaude)$('printBtn').hidden=false;
+
+function start(d){
+  st=fix(d&&d.st?d.st:sample());dirty=!!(d&&d.dirty);
+  if(st.sample)say(st.payout.length?'Upload this period\'s Commissions Report export (Excel) to start. The file is read in your browser and is not sent anywhere.':'First time here: enter the plumbers on payout under Rules and settings (bottom of the page), then upload this period\'s Commissions Report export (Excel).');
+  render();initStore();
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({st,dirty}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
