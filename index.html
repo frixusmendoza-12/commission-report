@@ -12,6 +12,25 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.views{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;align-self:end}
+.views button{border:0;border-radius:0;min-height:42px}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body.vclaims .vc,body.vclaims .top .period,body.vclaims .top .acts,body.vclaims footer{display:none!important}
+body:not(.vclaims) .vp{display:none!important}
+.chead{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+details.add{background:var(--panel);border-radius:10px;padding:14px 18px;margin-top:16px}
+details.add summary{font-weight:600;cursor:pointer;min-height:32px}
+.cform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0 8px}
+.cform input{width:100%}
+.cform .wide{grid-column:1/-1}
+.cacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#cMsg{font-size:14px;color:var(--muted)}
+.cfilt{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}
+.cfilt input{min-width:16em}
+td.dep{white-space:nowrap}
+td.dep input[type=date]{min-height:36px;font-size:14px;margin-left:6px}
+td.acts2{white-space:nowrap}
+td.acts2 button{min-height:36px;padding:0 10px;font-size:14px}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -105,6 +124,7 @@ footer{font-size:14px;color:var(--muted)}
       <h1>1-Tom Payroll Commission Report</h1>
       <p class="muted">Bi-weekly plumber commissions from the job export</p>
     </div>
+    <div class="views" role="group" aria-label="Choose what to show"><button id="vComm" aria-pressed="true">Commissions</button><button id="vClaims" aria-pressed="false">Claim payments</button></div>
     <div class="period"><label for="perSel">Pay period<select id="perSel" style="min-width:19em"></select></label></div>
     <div class="period" hidden>
       <label for="pFrom">Pay period from<input type="date" id="pFrom"></label>
@@ -121,6 +141,7 @@ footer{font-size:14px;color:var(--muted)}
 
 <div class="msgwrap"><div id="msg" role="status"></div></div>
 
+<div class="vc">
 <section class="band hero">
   <div class="grid">
     <div class="readout" id="readout"></div>
@@ -179,6 +200,41 @@ footer{font-size:14px;color:var(--muted)}
         <label for="roster">Plumbers with their own tab (comma separated)<input type="text" id="roster" placeholder="Everyone who should get a tab"></label>
       </div>
     </div>
+  </div>
+</section>
+</div>
+
+<section class="band vp" id="claimsView">
+  <div>
+    <div class="chead"><h2>Claim payments</h2><button id="cXls">Download Excel</button></div>
+    <p class="muted">Insurance Program Data Payment Info notices from PuroFAB. Add each claim from the notice, then tick Deposit received when the money reaches the bank. Highlighted rows are still waiting for the deposit.</p>
+    <div class="chips" id="cChips" style="margin-top:12px"></div>
+    <details class="add" id="cAdd">
+      <summary id="cAddTitle">Add a payment notice</summary>
+      <div class="cform">
+        <label for="cDate">Notice date<input type="date" id="cDate"></label>
+        <label for="cClaim">Claim No.<input type="text" id="cClaim" inputmode="numeric" autocomplete="off"></label>
+        <label for="cIns">Insured<input type="text" id="cIns" placeholder="Last, First" autocomplete="off"></label>
+        <label for="cCo">Insurance company<input type="text" id="cCo" list="cCoList" autocomplete="off"></label>
+        <label for="cTot">Total claim amount<input type="number" step="0.01" id="cTot" placeholder="0.00"></label>
+        <label for="cAdm">Admin fee<input type="number" step="0.01" id="cAdm" placeholder="0.00"></label>
+        <label for="cUmb">Umbrella policy fee<input type="number" step="0.01" id="cUmb" placeholder="0.00"></label>
+        <label for="cDis">Insurance program fee discount<input type="number" step="0.01" id="cDis" placeholder="0.00"></label>
+        <label for="cNet">Net amount due<input type="number" step="0.01" id="cNet" placeholder="0.00"></label>
+        <label for="cDep">Deposit received on<input type="date" id="cDep"></label>
+        <label for="cNote" class="wide">Note<input type="text" id="cNote" placeholder="Optional"></label>
+      </div>
+      <p class="muted" style="font-size:14px">Net amount due fills in as Total − Admin fee − Umbrella fee + Discount. Type the notice's own figure if it is different.</p>
+      <div class="cacts"><button class="pri" id="cSave">Add payment</button><button id="cCancel" hidden>Cancel edit</button><span id="cMsg" role="status"></span></div>
+      <datalist id="cCoList"></datalist>
+    </details>
+    <div class="cfilt">
+      <label for="cMonth">Month<select id="cMonth"><option value="">All months</option></select></label>
+      <label for="cStat">Deposit<select id="cStat"><option value="">All</option><option value="wait">Waiting for deposit</option><option value="done">Deposit received</option></select></label>
+      <label for="cFind">Search<input type="search" id="cFind" placeholder="Claim No., insured or company"></label>
+    </div>
+    <div class="scroll" style="margin-top:12px" id="cList"></div>
+    <p class="muted" id="cStore" style="margin-top:10px"></p>
   </div>
 </section>
 
@@ -351,7 +407,7 @@ function useLocal(msg){
     async save(r){const a=this.all();a[r.id]=r;localStorage.setItem(LK,JSON.stringify(a));saved=Object.values(a);render()},
     async del(id){const a=this.all();delete a[id];localStorage.setItem(LK,JSON.stringify(a));saved=Object.values(a);render()}};
   saved=Object.values(store.all());
-  $('storeMsg').textContent=msg;render();
+  $('storeMsg').textContent=msg;render();cLocal();
 }
 async function initStore(){
   if(!inClaude){useLocal('Saved in this browser on this computer.');return}
@@ -364,6 +420,9 @@ async function initStore(){
     store={kind:'web',save:r=>db.doc('reports/'+r.id).set(r),del:id=>db.doc('reports/'+id).delete()};
     $('storeMsg').textContent='Saved to your claude.ai account. Open them from any computer.';
     db.collection('reports').onSnapshot(s=>{saved=s.docs.map(d=>d.data());render()},()=>{$('storeMsg').textContent='Could not load saved reports. Try reloading the page.'});
+    cstore={save:c=>db.doc('claims/'+c.id).set(c),del:id=>db.doc('claims/'+id).delete()};
+    $('cStore').textContent='Claim payments are saved to your claude.ai account. Open them from any computer.';
+    db.collection('claims').onSnapshot(s=>{claims=s.docs.map(d=>d.data());renderClaims()},()=>{$('cStore').textContent='Could not load claim payments. Try reloading the page.'});
   }catch(e){clearTimeout(tm);useLocal('Cloud storage is unavailable here. Saving in this browser only.')}
 }
 async function saveReport(){
@@ -479,12 +538,80 @@ async function downloadXlsx(){
   }
 }
 
+/* ---------- claim payments (PuroFAB insurance program notices) ---------- */
+const CK='tp-claim-payments-v1';
+let claims=[],cstore=null,cEdit=null,cDelAsk=null,cDupAsk=null;
+const cAll=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){return{}}};
+function cLocal(){
+  cstore={save:async c=>{const a=cAll();a[c.id]=c;localStorage.setItem(CK,JSON.stringify(a));claims=Object.values(a);renderClaims()},
+    del:async id=>{const a=cAll();delete a[id];localStorage.setItem(CK,JSON.stringify(a));claims=Object.values(a);renderClaims()}};
+  claims=Object.values(cAll());$('cStore').textContent='Claim payments are saved in this browser on this computer.';renderClaims()}
+const cVal=id=>{const v=String($(id).value??'').trim();return v===''?null:r2(v)};
+const cCalc=c=>r2((+c.total||0)-(+c.admin||0)-(+c.umbrella||0)+(+c.discount||0));
+const cNet=c=>c.net==null?cCalc(c):+c.net;
+const cSay=t=>{$('cMsg').textContent=t||''};
+function cVisible(){
+  const m=$('cMonth').value,s=$('cStat').value,q=$('cFind').value.trim().toLowerCase();
+  return claims.filter(c=>(!m||(c.date||'').startsWith(m))&&(!s||(s==='wait'?!c.dep:!!c.dep))&&(!q||[c.claim,c.insured,c.company,c.note].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.addedAt||0)-(a.addedAt||0))}
+function renderClaims(){
+  const months=[...new Set(claims.map(c=>(c.date||'').slice(0,7)).filter(Boolean))].sort().reverse(),mS=$('cMonth'),mv=mS.value;
+  mS.innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${m}">${MONF[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join('');mS.value=months.includes(mv)?mv:'';
+  $('cCoList').innerHTML=[...new Set(claims.map(c=>c.company).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+  const list=cVisible(),wait=list.filter(c=>!c.dep),T=k=>list.reduce((s,c)=>s+(+c[k]||0),0),N=a=>a.reduce((s,c)=>s+cNet(c),0);
+  $('cChips').innerHTML=`<span class="chip"><b>${list.length}</b>claim${list.length===1?'':'s'}</span><span class="chip"><b>${money(N(list))}</b>net amount due</span><span class="chip"><b>${list.length-wait.length}</b>deposit received · ${money(N(list)-N(wait))}</span><span class="chip"><b>${wait.length}</b>waiting · ${money(N(wait))}</span>`;
+  if(!list.length){$('cList').innerHTML=`<p class="muted">${claims.length?'No claims match these filters.':'No payment notices yet. Open Add a payment notice above and enter the first claim.'}</p>`;return}
+  $('cList').innerHTML=`<table class="stack" id="cTable"><thead><tr><th>Notice date</th><th>Claim No.</th><th>Insured</th><th>Insurance company</th><th class="n">Total claim</th><th class="n">Admin fee</th><th class="n">Umbrella fee</th><th class="n">Fee discount</th><th class="n">Net amount due</th><th>Deposit received</th><th>Note</th><th><span class="muted">Change</span></th></tr></thead>
+   <tbody>${list.map(c=>{const off=c.net!=null&&Math.abs(+c.net-cCalc(c))>0.005;return`<tr class="${c.dep?'':'ex'}"><td>${esc(fmtD(c.date))}</td><td>${esc(c.claim)}</td><td>${esc(c.insured)}</td><td>${esc(c.company)}</td><td class="n">${money(c.total)}</td><td class="n">${money(c.admin)}</td><td class="n">${money(c.umbrella)}</td><td class="n">${money(c.discount)}</td><td class="n"><b>${money(cNet(c))}</b>${off?'<br><small class="muted">typed from notice</small>':''}</td>
+    <td class="dep"><input type="checkbox" id="dep-${esc(c.id)}" data-cdep="${esc(c.id)}" ${c.dep?'checked':''} aria-label="Deposit received for claim ${esc(c.claim)}">${c.dep?`<input type="date" data-cdepd="${esc(c.id)}" value="${esc(c.dep)}" aria-label="Deposit date for claim ${esc(c.claim)}">`:' <span class="muted">Waiting</span>'}</td>
+    <td style="font-size:13px">${esc(c.note)}</td><td class="acts2"><button data-cedit="${esc(c.id)}">Edit</button> <button data-cdel="${esc(c.id)}">${cDelAsk===c.id?'Confirm delete':'Delete'}</button></td></tr>`}).join('')}</tbody>
+   <tfoot><tr><td colspan="4">Total (${list.length})</td><td class="n">${money(T('total'))}</td><td class="n">${money(T('admin'))}</td><td class="n">${money(T('umbrella'))}</td><td class="n">${money(T('discount'))}</td><td class="n">${money(N(list))}</td><td colspan="3">${wait.length?`${money(N(wait))} still waiting`:'All received'}</td></tr></tfoot></table>`}
+function cNetHint(){$('cNet').placeholder=nf(cCalc({total:cVal('cTot'),admin:cVal('cAdm'),umbrella:cVal('cUmb'),discount:cVal('cDis')}))}
+function cClear(){for(const id of['cClaim','cIns','cCo','cTot','cAdm','cUmb','cDis','cNet','cDep','cNote'])$(id).value='';$('cDate').value=iso(new Date());
+  cEdit=null;cDupAsk=null;$('cSave').textContent='Add payment';$('cCancel').hidden=true;$('cAddTitle').textContent='Add a payment notice';cNetHint()}
+function cFill(c){cEdit=c.id;$('cDate').value=c.date||'';$('cClaim').value=c.claim||'';$('cIns').value=c.insured||'';$('cCo').value=c.company||'';
+  for(const[id,k]of[['cTot','total'],['cAdm','admin'],['cUmb','umbrella'],['cDis','discount']])$(id).value=c[k]?r2(c[k]):'';
+  $('cNet').value=c.net==null?'':r2(c.net);$('cDep').value=c.dep||'';$('cNote').value=c.note||'';
+  $('cSave').textContent='Save changes';$('cCancel').hidden=false;$('cAddTitle').textContent=`Edit claim ${c.claim}`;$('cAdd').open=true;cNetHint();cSay('');
+  $('cAdd').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});$('cClaim').focus({preventScroll:true})}
+async function cSaveForm(){
+  if(!cstore){cSay('Storage is still connecting. Try again in a moment.');return}
+  const claim=$('cClaim').value.trim(),total=cVal('cTot');
+  if(!claim||total==null){cSay('Enter at least the Claim No. and the Total claim amount.');return}
+  const old=(cEdit&&claims.find(c=>c.id===cEdit))||{};
+  if(!old.id&&claims.some(c=>c.claim===claim)&&cDupAsk!==claim){cDupAsk=claim;cSay(`Claim ${claim} is already in the list. Click Add payment again to add it anyway.`);return}
+  const c={...old,id:old.id||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),date:$('cDate').value,claim,insured:$('cIns').value.trim(),company:$('cCo').value.trim(),
+    total,admin:cVal('cAdm')||0,umbrella:cVal('cUmb')||0,discount:cVal('cDis')||0,net:cVal('cNet'),dep:$('cDep').value,note:$('cNote').value.trim(),addedAt:old.addedAt||Date.now()};
+  if(c.net!=null&&Math.abs(c.net-cCalc(c))<0.005)c.net=null;
+  try{await cstore.save(c);const was=!!old.id;cClear();cSay(`${was?'Updated':'Added'} claim ${claim} · ${money(cNet(c))} net.`)}catch(e){cSay('Could not save: '+(e&&e.message||'unknown error'))}}
+async function cSetDep(id,dep){const c=claims.find(x=>x.id===id);if(!c||!cstore)return;try{await cstore.save({...c,dep})}catch(e){cSay('Could not save: '+(e&&e.message||''))}}
+async function cXlsx(){
+  if(!window.XLSX){cSay('The Excel tool did not load. Check your internet connection and reload.');return}
+  const list=cVisible(),rows=[['Notice Date','Claim No.','Insured','Insurance Company','Total Claim Amount','Admin Fee','Umbrella Policy Fee','Insurance Program Fee Discount','Net Amount Due','Deposit Received','Note']];
+  list.forEach(c=>rows.push([fmtD(c.date),c.claim,c.insured,c.company,+c.total||0,+c.admin||0,+c.umbrella||0,+c.discount||0,cNet(c),c.dep?fmtD(c.dep):'Waiting',c.note||'']));
+  const n=list.length;rows.push(['','','','Total',null,null,null,null,null,'','']);
+  const ws=XLSX.utils.aoa_to_sheet(rows),r=n+2;
+  ['E','F','G','H','I'].forEach(L=>{ws[L+r]={t:'n',v:0,f:`SUM(${L}2:${L}${n+1})`}});
+  for(let i=2;i<=r;i++)for(const L of['E','F','G','H','I'])if(ws[L+i])ws[L+i].z='"$"#,##0.00';
+  ws['!cols']=[{wch:12},{wch:13},{wch:22},{wch:20},{wch:14},{wch:10},{wch:12},{wch:14},{wch:14},{wch:14},{wch:24}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Claim Payments');
+  const data=XLSX.write(wb,{bookType:'xlsx',type:'array'}),m=$('cMonth').value,name=`1TP_Claim_Payments_${m||'All'}.xlsx`;
+  if(inClaude){const dl=await window.claude.use('downloads');if(!dl){cSay('Downloads are not available in this view.');return}
+    try{await dl.save({filename:name,data:new Uint8Array(data)});cSay('Excel downloaded.')}catch(e){if(e&&e.code!=='declined')cSay('Download did not finish: '+(e.message||e.code))}}
+  else{const u=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}}
+function setView(v){document.body.classList.toggle('vclaims',v==='claims');$('vComm').setAttribute('aria-pressed',String(v!=='claims'));$('vClaims').setAttribute('aria-pressed',String(v==='claims'));if(v==='claims'){say('');renderClaims()}}
+document.addEventListener('input',e=>{const id=e.target.id;if(['cTot','cAdm','cUmb','cDis'].includes(id))cNetHint();if(id==='cFind')renderClaims()});
+
 /* ---------- events ---------- */
 const touch=()=>{dirty=true;render()};
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset;
   if(el.id==='file'){readFile(el.files[0]);el.value='';return}
   if(el.id==='perSel'){pickPeriod(el.value);return}
+  if(el.id==='cMonth'||el.id==='cStat'){renderClaims();return}
+  if(d.cdep){cSetDep(d.cdep,el.checked?iso(new Date()):'');return}
+  if(d.cdepd){cSetDep(d.cdepd,el.value);return}
+  if(el.closest&&el.closest('#claimsView'))return;
   if(el.id==='pFrom'){st.from=el.value;return touch()}
   if(el.id==='pTo'){st.to=el.value;return touch()}
   if(el.id==='rate'){setTimeout(savePrefs);st.rate=+el.value||0;return touch()}
@@ -503,6 +630,13 @@ document.addEventListener('click',async e=>{
   if(b.id==='saveBtn')return saveReport();
   if(b.id==='xlsBtn')return downloadXlsx();
   if(b.id==='printBtn')return window.print();
+  if(b.id==='vComm')return setView('comm');
+  if(b.id==='vClaims')return setView('claims');
+  if(b.id==='cSave')return cSaveForm();
+  if(b.id==='cCancel'){cClear();cSay('');return}
+  if(b.id==='cXls')return cXlsx();
+  if(b.dataset.cedit){const c=claims.find(x=>x.id===b.dataset.cedit);if(c)cFill(c);return}
+  if(b.dataset.cdel){const id=b.dataset.cdel;if(cDelAsk!==id){cDelAsk=id;renderClaims();return}cDelAsk=null;try{await cstore.del(id);if(cEdit===id)cClear();cSay('Claim deleted.')}catch(err){cSay('Could not delete: '+(err.message||''))}return}
   if(b.dataset.open){const r=saved.find(x=>x.id===b.dataset.open);if(r){openSaved(r);say(`Opened the ${fmtD(r.from)} – ${fmtD(r.to)} report.`);render();scrollTo({top:0,behavior:'smooth'})}return}
   if(b.dataset.del){const id=b.dataset.del;if(delAsk!==id){delAsk=id;renderSaved();return}delAsk=null;try{await store.del(id);say('Report deleted.')}catch(err){say('Could not delete: '+(err.message||''))}return}
 });
@@ -515,7 +649,7 @@ if(!inClaude)$('printBtn').hidden=false;
 function start(d){
   st=fix(d&&d.st?d.st:sample());dirty=!!(d&&d.dirty);
   if(st.sample)say(st.payout.length?'Upload this period\'s Commissions Report export (Excel) to start. The file is read in your browser and is not sent anywhere.':'First time here: enter the plumbers on payout under Rules and settings (bottom of the page), then upload this period\'s Commissions Report export (Excel).');
-  render();initStore();
+  render();cClear();renderClaims();initStore();
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({st,dirty}));
